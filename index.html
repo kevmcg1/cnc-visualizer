@@ -46276,7 +46276,7 @@ window.HAAS_CODES = {
    "group": "00",
    "cat": "Pockets & engraving",
    "desc": "Engraves the text in parentheses. I angle, J height, R retract, Z depth.",
-   "syn": "G47 P0 X_ Y_ I_ J_ R_ Z_ F_ (TEXT)",
+   "syn": "G47 P0 X_ Y_ I_ J_ R_ Z_ F_ E_ (TEXT)",
    "headingOnly": false,
    "pageOnly": false,
    "params": [
@@ -46776,7 +46776,7 @@ window.HAAS_CODES = {
    "group": "16",
    "cat": "Transform",
    "desc": "Rotates the XY coordinate system by R degrees about X/Y.",
-   "syn": "G68 X_ Y_ R_",
+   "syn": "G17 G68 X_ Y_ R_",
    "headingOnly": false,
    "pageOnly": false,
    "params": [
@@ -48584,7 +48584,7 @@ window.HAAS_CODES = {
    "group": "08",
    "cat": "Rotary & 5-axis",
    "desc": "5-axis tool length compensation, for machines where all rotary motion is the cutter moving (VR series).",
-   "syn": "G143 H_",
+   "syn": "G143 H_ X_ Y_ Z_ A_ B_",
    "headingOnly": false,
    "pageOnly": false,
    "params": [
@@ -48949,7 +48949,7 @@ window.HAAS_CODES = {
    "name": "Setting the Smoothness Level",
    "group": "00",
    "cat": "Modes",
-   "desc": "Smoothness for high-speed machining: P1 rough, P2 medium, P3 finish. E is the tolerance.",
+   "desc": "Accuracy control for high-speed machining. P sets smoothness: P1 rough, P2 medium, P3 finish (software 100.26.001.1200 and later also accept P11 to P20, P14 = P2, P17 = P3). E sets the maximum corner rounding. G187 alone cancels E and returns to Setting 191; Reset, M30 and M02 also cancel it.",
    "syn": "G187 P_ E_",
    "headingOnly": false,
    "pageOnly": false,
@@ -48979,7 +48979,7 @@ window.HAAS_CODES = {
    "name": "Tool Center Point Control (TCPC)",
    "group": "08",
    "cat": "Rotary & 5-axis",
-   "desc": "Tool Center Point Control: keeps the tool tip on the programmed path during 4/5-axis moves. Needs an H code on the same block.",
+   "desc": "Tool Center Point Control: keeps the tool tip on the programmed path on 4/5-axis moves when the part is not where the CAM system assumed. Needs an H code. If G268 is used too, call G268 first (alarm 2062 otherwise). Cancel with G49.",
    "syn": "G234 H_",
    "headingOnly": false,
    "pageOnly": false,
@@ -49003,7 +49003,7 @@ window.HAAS_CODES = {
    "name": "G253 Orient Spindle Normal To Feature Coordinate System",
    "group": "00",
    "cat": "Rotary & 5-axis",
-   "desc": "Orients the spindle normal to the feature coordinate system. Only while G268 is active.",
+   "desc": "Orients the spindle normal to the feature coordinate system. Only works while G268 is active.",
    "syn": "G253",
    "headingOnly": false,
    "pageOnly": false,
@@ -49020,7 +49020,7 @@ window.HAAS_CODES = {
    "name": "Dynamic Work Offset (DWO)",
    "group": "23",
    "cat": "Rotary & 5-axis",
-   "desc": "Dynamic Work Offset: lets a 3+1 / 3+2 program run when the part is not where the CAM system assumed.",
+   "desc": "Dynamic Work Offset: for 3+1 or 3+2 positioning (not simultaneous 4/5-axis moves). Applies the offsets between where the CAM system put the part and where it really is, so no repost is needed. The B-axis value of the work offset must be zero. Cancel with G255.",
    "syn": "G254",
    "headingOnly": false,
    "pageOnly": false,
@@ -49090,8 +49090,8 @@ window.HAAS_CODES = {
    "name": "Enable Feature Coordinate System",
    "group": "14",
    "cat": "Rotary & 5-axis",
-   "desc": "Enables a tilted feature coordinate system (X Y Z origin, I J K angles).",
-   "syn": "G268 X_ Y_ Z_",
+   "desc": "Enables a tilted feature coordinate system: X Y Z is its origin in the work coordinate system, I J K are rotations about X, Y, Z, and Q sets the rotation order (default Q123). G43 must already be active. Call it before G234. It does not move any axis.",
+   "syn": "G268 X_ Y_ Z_ I_ J_ K_ Q_",
    "headingOnly": false,
    "pageOnly": false,
    "params": [
@@ -49151,7 +49151,7 @@ window.HAAS_CODES = {
    "group": "14",
    "cat": "Rotary & 5-axis",
    "desc": "Disables the feature coordinate system set with G268.",
-   "syn": "G269 X_ Y_ Z_",
+   "syn": "G269",
    "headingOnly": false,
    "pageOnly": false,
    "params": [
@@ -51287,8 +51287,8 @@ window.HAAS_LATHE_CODES = {
    "group": "01",
    "pageOnly": false,
    "cat": "Motion",
-   "desc": "Rapid Motion Positioning.",
-   "syn": "G00",
+   "desc": "Moves the axes at full rapid speed. Not for cutting. E sets the rapid rate for this block as a percent.",
+   "syn": "G00 X_ Z_",
    "params": [
     {
      "w": "B",
@@ -51352,8 +51352,8 @@ window.HAAS_LATHE_CODES = {
    "group": "01",
    "pageOnly": false,
    "cat": "Motion",
-   "desc": "Linear Interpolation Motion.",
-   "syn": "G01 F_",
+   "desc": "Straight-line cutting move at the F feed rate. A gives an angle, I or K a 90 degree chamfer, ,C a chamfer on any corner, ,R a corner radius.",
+   "syn": "G01 X_ Z_ F_",
    "params": [
     {
      "w": "F",
@@ -51435,8 +51435,8 @@ window.HAAS_LATHE_CODES = {
    "group": "01",
    "pageOnly": false,
    "cat": "Motion",
-   "desc": "These G codes are used to specify a circular motion (CW or CCW) of the linear axes (Circular motion is possible in the X and Z axes as selected by G18). The X and Z values are used to specify the end point of the motion and…",
-   "syn": "G02 F_",
+   "desc": "Clockwise arc in the XZ plane (G18) by centre offsets I/K or by radius R, at feed F.",
+   "syn": "G02 X_ Z_ I_ K_ F_",
    "params": [
     {
      "w": "F",
@@ -51512,8 +51512,8 @@ window.HAAS_LATHE_CODES = {
    "group": "01",
    "pageOnly": false,
    "cat": "Motion",
-   "desc": "These G codes are used to specify a circular motion (CW or CCW) of the linear axes (Circular motion is possible in the X and Z axes as selected by G18). The X and Z values are used to specify the end point of the motion and…",
-   "syn": "G03 F_",
+   "desc": "Counter-clockwise arc in the XZ plane (G18). Same words as G02.",
+   "syn": "G03 X_ Z_ I_ K_ F_",
    "params": [
     {
      "w": "F",
@@ -51589,7 +51589,7 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Motion",
-   "desc": "G04 P10. is a dwell of 10 seconds; G04 P10 is a dwell of 10 milliseconds. Make sure you use decimal points correctly so that you specify the correct dwell time.",
+   "desc": "Dwell. G04 P10. waits 10 seconds; G04 P10 (no decimal point) waits 10 milliseconds.",
    "syn": "G04 P_",
    "params": [
     {
@@ -51612,8 +51612,8 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Motion",
-   "desc": "Exact Stop.",
-   "syn": "G09",
+   "desc": "Exact stop for this block only: the axes slow to a full stop at the end point before the next block.",
+   "syn": "G09 G01 X_ Z_",
    "params": [],
    "src": "prose",
    "sim": "",
@@ -51628,8 +51628,8 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Work offsets",
-   "desc": "Set Offsets.",
-   "syn": "G10 L_ P_",
+   "desc": "Writes offsets from the program. L2 work offsets, L10 geometry, L11 wear, L20 extra work offsets. P picks the offset.",
+   "syn": "G10 L_ P_ X_ Z_",
    "params": [
     {
      "w": "L",
@@ -51693,8 +51693,8 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Live tool & C-axis",
-   "desc": "These G codes assume cutter compensation, so you do not need to program G41 or G42 in the program block.",
-   "syn": "G12 F_ I_ X_",
+   "desc": "Circular pocket milling, clockwise, with a live tool. Cutter compensation is built in, so no G41 or G42 is needed. Non-modal.",
+   "syn": "G12 I_ Z_ F_",
    "params": [
     {
      "w": "D",
@@ -51752,8 +51752,8 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Live tool & C-axis",
-   "desc": "These G codes assume cutter compensation, so you do not need to program G41 or G42 in the program block.",
-   "syn": "G13 F_ I_ X_",
+   "desc": "Circular pocket milling, counter-clockwise. Same words as G12. Non-modal.",
+   "syn": "G13 I_ Z_ F_",
    "params": [
     {
      "w": "D",
@@ -51811,7 +51811,7 @@ window.HAAS_LATHE_CODES = {
    "group": "17",
    "pageOnly": false,
    "cat": "Sub-spindle & bar feeder",
-   "desc": "G50 limits the secondary spindle speed, and G96 sets the secondary spindle surface speed value. These G-codes adjust the secondary spindle speed when there is motion in the X Axis. G01 Feed Per Rev feeds based on the secondary…",
+   "desc": "Swaps spindles: the secondary spindle takes the main spindle's commands (M03, M04, M05, M19), so M143 to M145 and M119 then alarm. Cancel with G15.",
    "syn": "G14",
    "params": [],
    "src": "prose",
@@ -51827,7 +51827,7 @@ window.HAAS_LATHE_CODES = {
    "group": "17",
    "pageOnly": false,
    "cat": "Sub-spindle & bar feeder",
-   "desc": "G50 limits the secondary spindle speed, and G96 sets the secondary spindle surface speed value. These G-codes adjust the secondary spindle speed when there is motion in the X Axis. G01 Feed Per Rev feeds based on the secondary…",
+   "desc": "Cancels G14 so the main spindle is the main spindle again.",
    "syn": "G15",
    "params": [],
    "src": "prose",
@@ -51843,7 +51843,7 @@ window.HAAS_LATHE_CODES = {
    "group": "02",
    "pageOnly": false,
    "cat": "Modes & units",
-   "desc": "XY Plane.",
+   "desc": "Selects the XY plane (used with the C axis and G112).",
    "syn": "G17",
    "params": [],
    "src": "prose",
@@ -51859,7 +51859,7 @@ window.HAAS_LATHE_CODES = {
    "group": "02",
    "pageOnly": false,
    "cat": "Modes & units",
-   "desc": "XZ Plane.",
+   "desc": "Selects the XZ plane. This is the normal turning plane.",
    "syn": "G18",
    "params": [],
    "src": "prose",
@@ -51875,7 +51875,7 @@ window.HAAS_LATHE_CODES = {
    "group": "02",
    "pageOnly": false,
    "cat": "Modes & units",
-   "desc": "YZ Plane.",
+   "desc": "Selects the YZ plane (used with G107 cylindrical mapping and Y-axis work).",
    "syn": "G19",
    "params": [],
    "src": "prose",
@@ -51891,7 +51891,7 @@ window.HAAS_LATHE_CODES = {
    "group": "06",
    "pageOnly": false,
    "cat": "Modes & units",
-   "desc": "Select Inches.",
+   "desc": "Program values are inches. Alarms if Setting 9 is not set to inch.",
    "syn": "G20",
    "params": [],
    "src": "prose",
@@ -51907,7 +51907,7 @@ window.HAAS_LATHE_CODES = {
    "group": "06",
    "pageOnly": false,
    "cat": "Modes & units",
-   "desc": "Select Metric.",
+   "desc": "Program values are millimetres. Alarms if Setting 9 is not set to metric.",
    "syn": "G21",
    "params": [],
    "src": "prose",
@@ -51923,8 +51923,8 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Motion",
-   "desc": "Return To Machine Zero Point.",
-   "syn": "G28",
+   "desc": "Returns to machine zero. With axes named, goes to that point first and stores it as the G29 reference point.",
+   "syn": "G28 U0 W0",
    "params": [
     {
      "w": "X",
@@ -51982,8 +51982,8 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Motion",
-   "desc": "Return From Reference Point.",
-   "syn": "G29",
+   "desc": "Moves from the G28 reference point to the programmed position.",
+   "syn": "G29 X_ Z_",
    "params": [
     {
      "w": "X",
@@ -52041,8 +52041,8 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Motion",
-   "desc": "This G-code moves the programmed axes while looking for a signal from the probe (skip signal). The specified move is started and continues until the position is reached or the probe receives a skip signal. If the probe…",
-   "syn": "G31 F_",
+   "desc": "Feeds toward a position until the probe skip signal, recording the point in a macro variable. Needs the probe.",
+   "syn": "G31 X_ Z_ F_",
    "params": [
     {
      "w": "F",
@@ -52106,8 +52106,8 @@ window.HAAS_LATHE_CODES = {
    "group": "01",
    "pageOnly": false,
    "cat": "Turning & threading cycles",
-   "desc": "G32 differs from other thread cutting cycles in that taper and/or lead can vary continuously throughout the entire thread. In addition, no automatic position return is performed at the end of the threading operation.",
-   "syn": "G32 F_",
+   "desc": "Single-pass thread cutting. F is the thread lead. Taper and lead may vary through the thread, and there is no automatic return.",
+   "syn": "G32 X_ Z_ F_",
    "params": [
     {
      "w": "F",
@@ -52147,7 +52147,7 @@ window.HAAS_LATHE_CODES = {
    "group": "07",
    "pageOnly": false,
    "cat": "Tool compensation & setting",
-   "desc": "G40 cancels G41 or G42. Programming Txx00 will also cancel tool nose compensation. Cancel tool nose compensation before the end of a program.",
+   "desc": "Cancels tool nose compensation (G41/G42). T with offset 00 also cancels it. Cancel it before the program ends.",
    "syn": "G40",
    "params": [],
    "src": "prose",
@@ -52163,7 +52163,7 @@ window.HAAS_LATHE_CODES = {
    "group": "07",
    "pageOnly": false,
    "cat": "Tool compensation & setting",
-   "desc": "Tool Nose Compensation (TNC) Left.",
+   "desc": "Tool nose compensation to the left of the path. A tool offset is picked with the T code.",
    "syn": "G41",
    "params": [],
    "src": "prose",
@@ -52179,7 +52179,7 @@ window.HAAS_LATHE_CODES = {
    "group": "07",
    "pageOnly": false,
    "cat": "Tool compensation & setting",
-   "desc": "Tool Nose Compensation (TNC) Right.",
+   "desc": "Tool nose compensation to the right of the path.",
    "syn": "G42",
    "params": [],
    "src": "prose",
@@ -52195,8 +52195,8 @@ window.HAAS_LATHE_CODES = {
    "group": "08",
    "pageOnly": false,
    "cat": "Tool compensation & setting",
-   "desc": "Tool Length Compensation + (Add).",
-   "syn": "G43",
+   "desc": "Applies the tool length offset, adding it, on the commanded axis.",
+   "syn": "G43 H_",
    "params": [],
    "src": "prose",
    "sim": "",
@@ -52211,8 +52211,8 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Live tool & C-axis",
-   "desc": "This method is used to engrave text on a part. The text should be in the form of a comment on the same line as the G47 command. For example, G47 P0 (TEXT TO ENGRAVE), will engrave TEXT TO ENGRAVE on the part.",
-   "syn": "G47 F_ P_",
+   "desc": "Engraves the text in parentheses, or serial numbers. Settings 29 and 73 must be off. Not along arcs.",
+   "syn": "G47 P0 X_ Z_ I_ J_ R_ F_ (TEXT)",
    "params": [
     {
      "w": "D",
@@ -52294,7 +52294,7 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Modes & units",
-   "desc": "Spindle Speed Limit.",
+   "desc": "Limits the maximum spindle speed (S) for constant surface speed G96. Also limits the secondary spindle on DS-series.",
    "syn": "G50 S_",
    "params": [
     {
@@ -52312,29 +52312,13 @@ window.HAAS_LATHE_CODES = {
   },
   {
    "kind": "G",
-   "code": "G51",
-   "name": "Set Global coordinate Offset FANUC",
-   "group": "00",
-   "pageOnly": false,
-   "cat": "Work offsets",
-   "desc": "Set Global coordinate Offset FANUC.",
-   "syn": "G51",
-   "params": [],
-   "src": "prose",
-   "sim": "",
-   "note": "",
-   "rot": false,
-   "url": "https://haascnc.com/service/codes-settings.type=gcode.machine=lathe.value=G51.html"
-  },
-  {
-   "kind": "G",
    "code": "G52",
    "name": "Set Local Coordinate System FANUC",
    "group": "00",
    "pageOnly": false,
    "cat": "Work offsets",
-   "desc": "Set Local Coordinate System FANUC.",
-   "syn": "G52",
+   "desc": "Selects the local (user) coordinate system, FANUC style.",
+   "syn": "G52 X_ Z_",
    "params": [],
    "src": "prose",
    "sim": "",
@@ -52349,8 +52333,8 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Motion",
-   "desc": "Machine Coordinate Selection.",
-   "syn": "G53",
+   "desc": "For this block only, uses machine coordinates and ignores work and tool offsets.",
+   "syn": "G53 X_ Z_",
    "params": [],
    "src": "prose",
    "sim": "",
@@ -52461,7 +52445,7 @@ window.HAAS_LATHE_CODES = {
    "group": "15",
    "pageOnly": false,
    "cat": "Motion",
-   "desc": "Exact Stop Modal.",
+   "desc": "Exact stop mode: every move decelerates to a stop before the next block, until G64.",
    "syn": "G61",
    "params": [],
    "src": "prose",
@@ -52477,7 +52461,7 @@ window.HAAS_LATHE_CODES = {
    "group": "15",
    "pageOnly": false,
    "cat": "Motion",
-   "desc": "Exact Stop Cancel G61.",
+   "desc": "Cancels G61 exact stop and returns to normal blending.",
    "syn": "G64",
    "params": [],
    "src": "prose",
@@ -52493,8 +52477,8 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Macro & misc",
-   "desc": "Macro Subprogram Call Option.",
-   "syn": "G65 P_",
+   "desc": "Calls a subprogram and passes it letter arguments. L repeats it.",
+   "syn": "G65 P_ L_",
    "params": [
     {
      "w": "P",
@@ -52528,8 +52512,8 @@ window.HAAS_LATHE_CODES = {
    "group": "16",
    "pageOnly": false,
    "cat": "Transform",
-   "desc": "G68 affects all appropriate positional values in the blocks after the G68 command. Values in the line that contains the G68 command are not rotated. Only the values in the plane of rotation are rotated; therefore, if G17 is…",
-   "syn": "G68",
+   "desc": "Rotates the coordinate system by R degrees in the current plane about X/Y (needs the Rotation and Scaling option). Values on the G68 line itself are not rotated.",
+   "syn": "G68 X_ Y_ R_",
    "params": [
     {
      "w": "R",
@@ -52551,7 +52535,7 @@ window.HAAS_LATHE_CODES = {
    "group": "16",
    "pageOnly": false,
    "cat": "Transform",
-   "desc": "Cancel G68 Rotation.",
+   "desc": "Cancels G68 rotation.",
    "syn": "G69",
    "params": [],
    "src": "prose",
@@ -52567,7 +52551,7 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Turning & threading cycles",
-   "desc": "Finishing Cycle.",
+   "desc": "Finishing cycle: runs the path between blocks P and Q once to finish what G71, G72 or G73 roughed.",
    "syn": "G70 P_ Q_",
    "params": [
     {
@@ -52596,8 +52580,8 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Turning & threading cycles",
-   "desc": "This canned cycle roughs material on a part given the finished part shape. Define the shape of a part by programming the finished tool path and then use the G71 PQ block. Any F,S or T commands on the G71 line or in effect at…",
-   "syn": "G71 P_ Q_",
+   "desc": "O.D./I.D. stock removal: roughs the path in blocks P to Q with passes along Z. D depth of cut, I/K finish allowance. G18 must be active.",
+   "syn": "G71 P_ Q_ U_ W_ D_ F_",
    "params": [
     {
      "w": "D",
@@ -52673,8 +52657,8 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Turning & threading cycles",
-   "desc": "G72 W... R... G72 F... I... K... P... Q... S... T... U... W...",
-   "syn": "G72 P_ Q_",
+   "desc": "End-face stock removal: like G71 but the roughing passes run along X. W depth of cut, R retract.",
+   "syn": "G72 P_ Q_ U_ W_ F_",
    "params": [
     {
      "w": "W",
@@ -52756,8 +52740,8 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Turning & threading cycles",
-   "desc": "Irregular Path Stock Removal Cycle.",
-   "syn": "G73 D_ I_ K_ P_ Q_",
+   "desc": "Irregular-path stock removal: roughs a forged or cast shape by repeating the path P to Q. I/K are the X/Z distance from the first cut to the last, D the number of passes, U/W the finish allowance.",
+   "syn": "G73 P_ Q_ I_ K_ D_ U_ W_ F_",
    "params": [
     {
      "w": "D",
@@ -52827,8 +52811,8 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Turning & threading cycles",
-   "desc": "End Face Grooving Cycle.",
-   "syn": "G74 K_ W_ X_ Z_",
+   "desc": "End-face grooving and peck drilling along Z. I is the X step between pecking cycles, K the Z peck increment, D the clearance when returning to the start plane.",
+   "syn": "G74 X_ Z_ I_ K_ F_",
    "params": [
     {
      "w": "D",
@@ -52892,8 +52876,8 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Turning & threading cycles",
-   "desc": "O.D./I.D. Grooving Cycle.",
-   "syn": "G75 W_ X_ Z_",
+   "desc": "O.D./I.D. grooving along X. I is the X peck increment, K the Z step between grooves, D the clearance when returning to the start plane.",
+   "syn": "G75 X_ Z_ I_ K_ F_",
    "params": [
     {
      "w": "D",
@@ -52957,8 +52941,8 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Turning & threading cycles",
-   "desc": "Threading Cycle, Multiple Pass.",
-   "syn": "G76 D_ K_",
+   "desc": "Multiple-pass thread cutting. X/Z end of thread, K thread height, D first pass depth, A tool tip angle, F lead.",
+   "syn": "G76 X_ Z_ K_ D_ F_ A_",
    "params": [
     {
      "w": "A",
@@ -53034,7 +53018,7 @@ window.HAAS_LATHE_CODES = {
    "group": "09",
    "pageOnly": false,
    "cat": "Hole & tapping cycles",
-   "desc": "Canned Cycle Cancel.",
+   "desc": "Cancels any active drilling or tapping canned cycle (G81 to G89, G95, G184, G186).",
    "syn": "G80",
    "params": [],
    "src": "prose",
@@ -53050,8 +53034,8 @@ window.HAAS_LATHE_CODES = {
    "group": "09",
    "pageOnly": false,
    "cat": "Hole & tapping cycles",
-   "desc": "Drill Canned Cycle.",
-   "syn": "G81 F_ R_ Z_",
+   "desc": "Drill cycle: feeds to depth Z, rapids out. R is the retract plane.",
+   "syn": "G81 Z_ R_ F_",
    "params": [
     {
      "w": "C",
@@ -53109,8 +53093,8 @@ window.HAAS_LATHE_CODES = {
    "group": "09",
    "pageOnly": false,
    "cat": "Hole & tapping cycles",
-   "desc": "Spot Drill Canned Cycle.",
-   "syn": "G82 F_ P_ R_ Z_",
+   "desc": "Spot drill: like G81 but dwells P at the bottom.",
+   "syn": "G82 Z_ R_ P_ F_",
    "params": [
     {
      "w": "C",
@@ -53174,8 +53158,8 @@ window.HAAS_LATHE_CODES = {
    "group": "09",
    "pageOnly": false,
    "cat": "Hole & tapping cycles",
-   "desc": "Normal Peck Drilling Canned Cycle.",
-   "syn": "G83 F_ Z_",
+   "desc": "Peck drilling with full retract between pecks. Q is the peck depth.",
+   "syn": "G83 Z_ R_ Q_ F_",
    "params": [
     {
      "w": "C",
@@ -53263,8 +53247,8 @@ window.HAAS_LATHE_CODES = {
    "group": "09",
    "pageOnly": false,
    "cat": "Hole & tapping cycles",
-   "desc": "It is not necessary to start the spindle CW before this canned cycle. The control does this automatically.",
-   "syn": "G84 F_ S_ Z_",
+   "desc": "Tapping: feeds in, reverses the spindle, feeds out. The control starts the spindle itself.",
+   "syn": "G84 Z_ R_ F_ S_",
    "params": [
     {
      "w": "F",
@@ -53316,8 +53300,8 @@ window.HAAS_LATHE_CODES = {
    "group": "09",
    "pageOnly": false,
    "cat": "Hole & tapping cycles",
-   "desc": "Boring Canned Cycle.",
-   "syn": "G85 F_ Z_",
+   "desc": "Boring: feeds in and feeds back out.",
+   "syn": "G85 Z_ R_ F_",
    "params": [
     {
      "w": "F",
@@ -53369,8 +53353,8 @@ window.HAAS_LATHE_CODES = {
    "group": "09",
    "pageOnly": false,
    "cat": "Hole & tapping cycles",
-   "desc": "This G code stops the spindle once the tool reaches the bottom of the hole. The tool retracts once the spindle has stopped.",
-   "syn": "G86 F_ Z_",
+   "desc": "Bore and stop: feeds in, stops the spindle at the bottom, then retracts.",
+   "syn": "G86 Z_ R_ F_",
    "params": [
     {
      "w": "F",
@@ -53422,8 +53406,8 @@ window.HAAS_LATHE_CODES = {
    "group": "09",
    "pageOnly": false,
    "cat": "Hole & tapping cycles",
-   "desc": "Bore and Dwell Canned Cycle.",
-   "syn": "G89 F_ Z_",
+   "desc": "Bore, dwell, bore out: feeds in, dwells P, feeds out.",
+   "syn": "G89 Z_ R_ P_ F_",
    "params": [
     {
      "w": "F",
@@ -53481,8 +53465,8 @@ window.HAAS_LATHE_CODES = {
    "group": "01",
    "pageOnly": false,
    "cat": "Turning & threading cycles",
-   "desc": "G90 is used for simple turning, however, multiple passes are possible by specifying the X locations of additional passes.",
-   "syn": "G90 X_ Z_",
+   "desc": "O.D./I.D. turning cycle. X, Z and F make a straight cut, an I value makes a taper. Extra X values give extra passes.",
+   "syn": "G90 X_ Z_ F_",
    "params": [
     {
      "w": "I",
@@ -53528,8 +53512,8 @@ window.HAAS_LATHE_CODES = {
    "group": "01",
    "pageOnly": false,
    "cat": "Turning & threading cycles",
-   "desc": "G92 is used for simple threading, however, multiple passes for threading are possible by specifying the X locations of additional passes. Straight threads are made by specifying X, Z, and F. By adding an I value, a pipe or…",
-   "syn": "G92 X_ Z_",
+   "desc": "Threading cycle. X, Z and F make a straight thread, an I value makes a pipe or taper thread. Extra X values give extra passes.",
+   "syn": "G92 X_ Z_ F_",
    "params": [
     {
      "w": "I",
@@ -53581,8 +53565,8 @@ window.HAAS_LATHE_CODES = {
    "group": "01",
    "pageOnly": false,
    "cat": "Turning & threading cycles",
-   "desc": "End Facing Cycle.",
-   "syn": "G94 X_ Z_",
+   "desc": "End-facing cycle. X, Z and F cut a flat face, a K value cuts a cone. Extra Z values give extra passes.",
+   "syn": "G94 X_ Z_ F_",
    "params": [
     {
      "w": "K",
@@ -53628,8 +53612,8 @@ window.HAAS_LATHE_CODES = {
    "group": "09",
    "pageOnly": false,
    "cat": "Hole & tapping cycles",
-   "desc": "Live Tooling Rigid Tap (Face).",
-   "syn": "G95 F_ R_ S_ W_ X_ Z_",
+   "desc": "Live tooling rigid tap on the face. Needs G99 feed per revolution and an S speed set first.",
+   "syn": "G95 Z_ R_ F_ S_",
    "params": [
     {
      "w": "C",
@@ -53699,8 +53683,8 @@ window.HAAS_LATHE_CODES = {
    "group": "13",
    "pageOnly": false,
    "cat": "Modes & units",
-   "desc": "Constant Surface Speed On.",
-   "syn": "G96",
+   "desc": "Constant surface speed on: S is surface feet (metres) per minute and the spindle RPM follows the diameter (RPM = 3.82 x SFM / DIA). Limit it with G50.",
+   "syn": "G96 S_",
    "params": [
     {
      "w": "S",
@@ -53722,8 +53706,8 @@ window.HAAS_LATHE_CODES = {
    "group": "13",
    "pageOnly": false,
    "cat": "Modes & units",
-   "desc": "Constant Surface Speed Off.",
-   "syn": "G97",
+   "desc": "Cancels G96. S is then plain RPM.",
+   "syn": "G97 S_",
    "params": [
     {
      "w": "S",
@@ -53745,7 +53729,7 @@ window.HAAS_LATHE_CODES = {
    "group": "10",
    "pageOnly": false,
    "cat": "Modes & units",
-   "desc": "Feed Per Minute.",
+   "desc": "Feed per minute: F is inches (mm) per minute.",
    "syn": "G98",
    "params": [
     {
@@ -53768,7 +53752,7 @@ window.HAAS_LATHE_CODES = {
    "group": "10",
    "pageOnly": false,
    "cat": "Modes & units",
-   "desc": "Feed Per Revolution.",
+   "desc": "Feed per revolution: F is inches (mm) per spindle revolution. The normal turning mode.",
    "syn": "G99",
    "params": [
     {
@@ -53791,8 +53775,8 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Transform",
-   "desc": "Disable Mirror Image.",
-   "syn": "G100",
+   "desc": "Turns programmable mirror image off for the axes named. At least one axis is required.",
+   "syn": "G100 X_ Z_",
    "params": [
     {
      "w": "X",
@@ -53820,8 +53804,8 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Transform",
-   "desc": "Enable Mirror Image.",
-   "syn": "G101",
+   "desc": "Turns programmable mirror image on for the axes named. At least one axis is required.",
+   "syn": "G101 X_ Z_",
    "params": [
     {
      "w": "X",
@@ -53849,8 +53833,8 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Modes & units",
-   "desc": "G103 is useful for debugging macro programs. The control interprets Macro expressions during look-ahead time. If you insert a G103 P1 into the program, the control interprets macro expressions (1) block ahead of the currently…",
-   "syn": "G103",
+   "desc": "Limits block look-ahead. G103 P1 reads one block ahead (useful when debugging macros). G103 alone or P0 removes the limit.",
+   "syn": "G103 P_",
    "params": [
     {
      "w": "P",
@@ -53872,8 +53856,8 @@ window.HAAS_LATHE_CODES = {
    "group": "09",
    "pageOnly": false,
    "cat": "Sub-spindle & bar feeder",
-   "desc": "Servo Bar Command.",
-   "syn": "G105",
+   "desc": "Bar feeder command. I initial push, J part length plus cutoff, K minimum clamping length, P sub-program, R retract.",
+   "syn": "G105 I_ J_ K_ P_ R_",
    "params": [
     {
      "w": "I",
@@ -53927,12 +53911,12 @@ window.HAAS_LATHE_CODES = {
   {
    "kind": "G",
    "code": "G107",
-   "name": "G107 Cylindrical Mapping",
+   "name": "Cylindrical Mapping",
    "group": "00",
    "pageOnly": false,
    "cat": "Live tool & C-axis",
-   "desc": "G107 should only be used in G19 plane. Do not change to the G17 or G18 plane while G107 is active.",
-   "syn": "G107 Y_ C_",
+   "desc": "Cylindrical mapping: programs a path on the surface of a cylinder with the Y axis as linear and C as rotary. Only in the G19 plane. R or Q sets the cylinder radius; G107 alone cancels.",
+   "syn": "G107 Y_ C_ R_",
    "params": [
     {
      "w": "Y",
@@ -54004,7 +53988,7 @@ window.HAAS_LATHE_CODES = {
    "group": "04",
    "pageOnly": false,
    "cat": "Live tool & C-axis",
-   "desc": "XY to XC Interpolation.",
+   "desc": "XY to XC interpolation: program in Cartesian XY and the control converts to X and C moves. Uses G17, G01, G02, G03.",
    "syn": "G112",
    "params": [],
    "src": "prose",
@@ -54020,7 +54004,7 @@ window.HAAS_LATHE_CODES = {
    "group": "04",
    "pageOnly": false,
    "cat": "Live tool & C-axis",
-   "desc": "Cancel G112.",
+   "desc": "Cancels G112.",
    "syn": "G113",
    "params": [],
    "src": "prose",
@@ -54292,7 +54276,7 @@ window.HAAS_LATHE_CODES = {
    "group": "12",
    "pageOnly": false,
    "cat": "Work offsets",
-   "desc": "Select Work Coordinates P1-99.",
+   "desc": "Selects work coordinate system 1 to 99.",
    "syn": "G154 P_",
    "params": [
     {
@@ -54315,7 +54299,7 @@ window.HAAS_LATHE_CODES = {
    "group": "09",
    "pageOnly": false,
    "cat": "Hole & tapping cycles",
-   "desc": "M19 , P , or R should not be on the same line as G156 . M19 , P , or R value should not be negative. See M19 for more information.",
+   "desc": "Broaching cycle: pecks along a path with the spindle oriented. Run M19 first, not on the same line.",
    "syn": "G156 Z_ W_ X_",
    "params": [
     {
@@ -54398,7 +54382,7 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Macro & misc",
-   "desc": "This G-code allows the user permanently make changes to settings during program execution.",
+   "desc": "Changes a control setting from inside a program. P is the setting number and Q its value.",
    "syn": "G167 P_ Q_",
    "params": [
     {
@@ -54429,11 +54413,11 @@ window.HAAS_LATHE_CODES = {
   {
    "kind": "G",
    "code": "G170",
-   "name": "G170 Cancel G171/G172",
+   "name": "Cancel G171/G172",
    "group": "20",
    "pageOnly": false,
    "cat": "Modes & units",
-   "desc": "G170 Cancel G171/G172.",
+   "desc": "Cancels G171 and G172, going back to Setting 285 X diameter programming.",
    "syn": "G170",
    "params": [],
    "src": "prose",
@@ -54445,11 +54429,11 @@ window.HAAS_LATHE_CODES = {
   {
    "kind": "G",
    "code": "G171",
-   "name": "G171 Radius Programming Override",
+   "name": "Radius Programming Override",
    "group": "20",
    "pageOnly": false,
    "cat": "Modes & units",
-   "desc": "M00 -- Stop Program -- No change. Active G-code remains active.",
+   "desc": "Radius programming override: X values are read as a radius, regardless of Setting 285. Cancelled by G170.",
    "syn": "G171",
    "params": [],
    "src": "prose",
@@ -54461,11 +54445,11 @@ window.HAAS_LATHE_CODES = {
   {
    "kind": "G",
    "code": "G172",
-   "name": "G172 Diameter Programming Override",
+   "name": "Diameter Programming Override",
    "group": "20",
    "pageOnly": false,
    "cat": "Modes & units",
-   "desc": "M00 -- Stop Program -- No change. Active G-code remains active.",
+   "desc": "Diameter programming override: X values are read as a diameter, regardless of Setting 285. Cancelled by G170.",
    "syn": "G172",
    "params": [],
    "src": "prose",
@@ -54481,8 +54465,8 @@ window.HAAS_LATHE_CODES = {
    "group": "09",
    "pageOnly": false,
    "cat": "Hole & tapping cycles",
-   "desc": "It is not necessary to start the spindle CCW before this canned cycle; the control does this automatically.",
-   "syn": "G184 F_ R_ S_ Z_",
+   "desc": "Reverse tapping for left-hand threads: the control starts the spindle counter-clockwise itself.",
+   "syn": "G184 Z_ R_ F_ S_",
    "params": [
     {
      "w": "F",
@@ -54540,8 +54524,8 @@ window.HAAS_LATHE_CODES = {
    "group": "09",
    "pageOnly": false,
    "cat": "Hole & tapping cycles",
-   "desc": "It is not necessary to start the spindle CW before this canned cycle; the control does this automatically. See G84.",
-   "syn": "G186 F_ C_ R_ S_ W_ Z_",
+   "desc": "Live tool reverse rigid tap for left-hand threads. The control starts the spindle itself. See G84.",
+   "syn": "G186 Z_ R_ F_ S_",
    "params": [
     {
      "w": "F",
@@ -54611,8 +54595,8 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Modes & units",
-   "desc": "Accuracy Control.",
-   "syn": "G187",
+   "desc": "Accuracy control. P sets smoothness (P1 rough, P2 medium, P3 finish; on software 100.26.001.1200 and later P11 to P20 also work). E sets the maximum corner rounding.",
+   "syn": "G187 P_ E_",
    "params": [
     {
      "w": "P",
@@ -54640,8 +54624,8 @@ window.HAAS_LATHE_CODES = {
    "group": "09",
    "pageOnly": false,
    "cat": "Hole & tapping cycles",
-   "desc": "Forward Live Tool Radial Tapping (Diameter).",
-   "syn": "G195 F_ S_ X_ R_",
+   "desc": "Forward live tool radial tapping to an X depth, modal. S is a positive RPM and the control picks the direction.",
+   "syn": "G195 X_ F_ S_ R_",
    "params": [
     {
      "w": "F",
@@ -54723,8 +54707,8 @@ window.HAAS_LATHE_CODES = {
    "group": "09",
    "pageOnly": false,
    "cat": "Hole & tapping cycles",
-   "desc": "Reverse Live Tool Radial Tapping (Diameter).",
-   "syn": "G196 F_ S_ X_ R_",
+   "desc": "Reverse live tool radial tapping to an X depth, modal.",
+   "syn": "G196 X_ F_ S_ R_",
    "params": [
     {
      "w": "F",
@@ -54806,7 +54790,7 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Sub-spindle & bar feeder",
-   "desc": "Disengage Synchronous Spindle Control.",
+   "desc": "Disengages synchronous spindle control so the two spindles run independently.",
    "syn": "G198",
    "params": [],
    "src": "prose",
@@ -54822,8 +54806,8 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Sub-spindle & bar feeder",
-   "desc": "This G code synchronizes the RPM of the two spindles. Position or speed commands to the following spindle, usually the secondary spindle, are ignored when spindles are in synchronous control. However, M codes on the two…",
-   "syn": "G199",
+   "desc": "Engages synchronous spindle control: the following spindle (usually the secondary) matches the main spindle. R sets the angle offset between them. G198 cancels.",
+   "syn": "G199 R_",
    "params": [
     {
      "w": "R",
@@ -54845,8 +54829,8 @@ window.HAAS_LATHE_CODES = {
    "group": "00",
    "pageOnly": false,
    "cat": "Tool compensation & setting",
-   "desc": "G200 Index on the Fly causes the lathe to perform a move away, change tools, and move back to the part, to save time.",
-   "syn": "G200 T_",
+   "desc": "Index on the fly: moves away, changes tool and moves back to the part in one motion to save time. T is required.",
+   "syn": "G200 T_ U_ W_ X_ Z_",
    "params": [
     {
      "w": "T",
@@ -54892,7 +54876,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Tool compensation & setting",
-   "desc": "G212 code is used to re-probe a tool that already has an offset set, such after an insert is changed. It can be also be used to check for tool breakage. The tool will be moved from any location into proper orientation to the…",
+   "desc": "Manual tool setting: needs a T code and an H code. The tool probe must be calibrated first.",
    "syn": "G211 T_ H_",
    "params": [
     {
@@ -54969,8 +54953,8 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Tool compensation & setting",
-   "desc": "G212 code is used to re-probe a tool that already has an offset set, such after an insert is changed. It can be also be used to check for tool breakage. The tool will be moved from any location into proper orientation to the…",
-   "syn": "G212 T_ H_",
+   "desc": "Automatic tool setting: re-probes a tool that already has an offset, for example after an insert change. Needs an H code and a prior T call.",
+   "syn": "G212 H_",
    "params": [
     {
      "w": "T",
@@ -55046,7 +55030,7 @@ window.HAAS_LATHE_CODES = {
    "group": "08",
    "pageOnly": false,
    "cat": "Tool compensation & setting",
-   "desc": "G234 Tool Center Point Control (TCPC) is a software feature in the Haas CNC control that allows a machine to correctly run a contouring 4- or 5-axis program when the workpiece is not located in the exact location specified by…",
+   "desc": "Tool Center Point Control: keeps the tool tip on the programmed path on 4/5-axis moves when the part is not where the CAM system assumed. Call G268 first if both are used. Cancel with G49.",
    "syn": "G234 H_",
    "params": [
     {
@@ -55069,8 +55053,8 @@ window.HAAS_LATHE_CODES = {
    "group": "09",
    "pageOnly": false,
    "cat": "Hole & tapping cycles",
-   "desc": "Radial Drill Canned Cycle.",
-   "syn": "G241 C_ F_ R_ X_",
+   "desc": "Radial drill cycle on the C axis, drilling along X.",
+   "syn": "G241 C_ X_ R_ F_",
    "params": [
     {
      "w": "C",
@@ -55122,8 +55106,8 @@ window.HAAS_LATHE_CODES = {
    "group": "09",
    "pageOnly": false,
    "cat": "Hole & tapping cycles",
-   "desc": "Radial Spot Drill Canned Cycle.",
-   "syn": "G242 C_ F_ P_ R_ X_",
+   "desc": "Radial spot drill cycle: like G241 with a dwell P.",
+   "syn": "G242 C_ X_ R_ P_ F_",
    "params": [
     {
      "w": "C",
@@ -55181,8 +55165,8 @@ window.HAAS_LATHE_CODES = {
    "group": "09",
    "pageOnly": false,
    "cat": "Hole & tapping cycles",
-   "desc": "Radial Normal Peck Drilling Canned Cycle.",
-   "syn": "G243 C_ F_ R_ X_",
+   "desc": "Radial peck drill cycle with full retract between pecks.",
+   "syn": "G243 C_ X_ R_ Q_ F_",
    "params": [
     {
      "w": "C",
@@ -55264,8 +55248,8 @@ window.HAAS_LATHE_CODES = {
    "group": "09",
    "pageOnly": false,
    "cat": "Hole & tapping cycles",
-   "desc": "Radial Boring Canned Cycle.",
-   "syn": "G245 C_ F_ R_ X_",
+   "desc": "Radial boring cycle.",
+   "syn": "G245 C_ X_ R_ F_",
    "params": [
     {
      "w": "C",
@@ -55317,8 +55301,8 @@ window.HAAS_LATHE_CODES = {
    "group": "09",
    "pageOnly": false,
    "cat": "Hole & tapping cycles",
-   "desc": "This G code stops the spindle once the tool reaches the bottom of the hole. The tool is retracted once the spindle has stopped.",
-   "syn": "G246 C_ F_ R_ X_",
+   "desc": "Radial bore and stop: stops the spindle at the bottom, then retracts.",
+   "syn": "G246 C_ X_ R_ F_",
    "params": [
     {
      "w": "C",
@@ -55370,8 +55354,8 @@ window.HAAS_LATHE_CODES = {
    "group": "09",
    "pageOnly": false,
    "cat": "Hole & tapping cycles",
-   "desc": "Radial Bore and Dwell Canned Cycle.",
-   "syn": "G249 C_ F_ P_ R_ X_",
+   "desc": "Radial bore, dwell, bore out.",
+   "syn": "G249 C_ X_ R_ P_ F_",
    "params": [
     {
      "w": "C",
@@ -55429,7 +55413,7 @@ window.HAAS_LATHE_CODES = {
    "group": "11",
    "pageOnly": false,
    "cat": "Transform",
-   "desc": "Cancel Scaling.",
+   "desc": "Cancels G251 scaling.",
    "syn": "G250",
    "params": [],
    "src": "prose",
@@ -55445,8 +55429,8 @@ window.HAAS_LATHE_CODES = {
    "group": "11",
    "pageOnly": false,
    "cat": "Transform",
-   "desc": "G251 affects all appropriate positioning values in the blocks after the G251 command.",
-   "syn": "G251",
+   "desc": "Scales the X, Y, Z end points by P about a scaling centre (the last position if none is given). Needs the Rotation and Scaling option.",
+   "syn": "G251 X_ Z_ P_",
    "params": [
     {
      "w": "X",
@@ -55486,7 +55470,7 @@ window.HAAS_LATHE_CODES = {
    "group": "23",
    "pageOnly": false,
    "cat": "Work offsets",
-   "desc": "Use this mode for 3+1 axis or 3+2 axis positioning. Pivot Length Adjustment and Tool Length Compensation is not for simultaneous 4th or 5th axis machining. The VMT software always uses Pivot Length Adjustment and Tool Length…",
+   "desc": "Dynamic Work Offset for 3+1 or 3+2 positioning, not simultaneous 4/5-axis moves. Lets the part sit away from the CAM position. Cancel with G255.",
    "syn": "G254",
    "params": [],
    "src": "prose",
@@ -55502,7 +55486,7 @@ window.HAAS_LATHE_CODES = {
    "group": "23",
    "pageOnly": false,
    "cat": "Work offsets",
-   "desc": "Cancel Dynamic Work Offset (DWO).",
+   "desc": "Cancels G254 Dynamic Work Offset.",
    "syn": "G255",
    "params": [],
    "src": "prose",
@@ -55515,10 +55499,10 @@ window.HAAS_LATHE_CODES = {
    "kind": "G",
    "code": "G266",
    "name": "Visible Axes Linear Rapid %Motion",
-   "group": "00",
+   "group": "01",
    "pageOnly": false,
    "cat": "Motion",
-   "desc": "Visible Axes Linear Rapid %Motion.",
+   "desc": "Moves one visible axis to a machine position at a percentage of rapid. E is the percent, P the axis number (1 = X), I the machine position.",
    "syn": "G266 E_ P_ I_",
    "params": [
     {
@@ -55550,11 +55534,11 @@ window.HAAS_LATHE_CODES = {
    "kind": "G",
    "code": "G268",
    "name": "Enable Feature Coordinate System",
-   "group": "02",
+   "group": "14",
    "pageOnly": false,
    "cat": "Work offsets",
-   "desc": "G268 and G269 only work on gimbal head machines (HDC-5AX, VR, etc.) and UMCs. These G codes are not currently available on vertical or horizontal mills with 4th or 5th axis.",
-   "syn": "G268 X_ Y_ Z_",
+   "desc": "Enables a tilted feature coordinate system (X Y Z origin, I J K rotations, Q rotation order). Only on gimbal-head machines and UMCs.",
+   "syn": "G268 X_ Y_ Z_ I_ J_ K_ Q_",
    "params": [
     {
      "w": "X",
@@ -55609,11 +55593,11 @@ window.HAAS_LATHE_CODES = {
    "kind": "G",
    "code": "G269",
    "name": "Disable Feature Coordinate System",
-   "group": "02",
+   "group": "14",
    "pageOnly": false,
    "cat": "Work offsets",
-   "desc": "G268 and G269 only work on gimbal head machines (HDC-5AX, VR, etc.) and UMCs. These G codes are not currently available on vertical or horizontal mills with 4th or 5th axis.",
-   "syn": "G269 X_ Y_ Z_",
+   "desc": "Disables the feature coordinate system set with G268.",
+   "syn": "G269",
    "params": [
     {
      "w": "X",
@@ -55671,7 +55655,7 @@ window.HAAS_LATHE_CODES = {
    "group": "03",
    "pageOnly": false,
    "cat": "Modes & units",
-   "desc": "G391 is not compatible with G143 (5-Axis Tool Length Compensation).",
+   "desc": "Absolute position commands: axis values are positions in the active coordinate system.",
    "syn": "G390",
    "params": [],
    "src": "prose",
@@ -55687,7 +55671,7 @@ window.HAAS_LATHE_CODES = {
    "group": "03",
    "pageOnly": false,
    "cat": "Modes & units",
-   "desc": "G391 is not compatible with G143 (5-Axis Tool Length Compensation).",
+   "desc": "Incremental position commands: axis values are distances from the current point. Not compatible with G143.",
    "syn": "G391",
    "params": [],
    "src": "prose",
@@ -55786,7 +55770,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Program flow",
-   "desc": "Stop Program.",
+   "desc": "Stops the program, spindle and coolant. Cycle Start resumes.",
    "syn": "M00",
    "params": [],
    "src": "prose",
@@ -55798,11 +55782,11 @@ window.HAAS_LATHE_CODES = {
   {
    "kind": "M",
    "code": "M01",
-   "name": "Optional Stop Program",
+   "name": "Optional Program Stop",
    "group": "",
    "pageOnly": false,
    "cat": "Program flow",
-   "desc": "Optional Stop Program.",
+   "desc": "Like M00, but only when the Optional Stop switch is on.",
    "syn": "M01",
    "params": [],
    "src": "prose",
@@ -55818,7 +55802,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Program flow",
-   "desc": "Program End.",
+   "desc": "Ends the program.",
    "syn": "M02",
    "params": [],
    "src": "prose",
@@ -55834,7 +55818,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Spindle",
-   "desc": "Spindle On Fwd.",
+   "desc": "Starts the main spindle clockwise at the S speed.",
    "syn": "M03",
    "params": [
     {
@@ -55857,7 +55841,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Spindle",
-   "desc": "Spindle On Rev.",
+   "desc": "Starts the main spindle counter-clockwise.",
    "syn": "M04",
    "params": [
     {
@@ -55880,7 +55864,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Spindle",
-   "desc": "Spindle Stop.",
+   "desc": "Stops the main spindle.",
    "syn": "M05",
    "params": [],
    "src": "prose",
@@ -55896,7 +55880,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Coolant & air",
-   "desc": "M08 P1 = Normal Pressure - The pump will operate at 60HZ speed.",
+   "desc": "Turns coolant on. P selects pump pressure on machines with variable flow coolant (P1 normal).",
    "syn": "M08",
    "params": [
     {
@@ -55919,7 +55903,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Coolant & air",
-   "desc": "M08 P1 = Normal Pressure - The pump will operate at 60HZ speed.",
+   "desc": "Turns coolant off.",
    "syn": "M09",
    "params": [],
    "src": "prose",
@@ -55935,7 +55919,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Chuck, tailstock & turret",
-   "desc": "Chuck Clamp.",
+   "desc": "Clamps the main chuck.",
    "syn": "M10",
    "params": [],
    "src": "prose",
@@ -55951,7 +55935,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Chuck, tailstock & turret",
-   "desc": "Chuck Unclamp.",
+   "desc": "Unclamps the main chuck.",
    "syn": "M11",
    "params": [],
    "src": "prose",
@@ -55967,7 +55951,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Coolant & air",
-   "desc": "Auto Jet Air Blast On (Optional).",
+   "desc": "Turns the auto jet air blast on (optional).",
    "syn": "M12",
    "params": [
     {
@@ -55996,7 +55980,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Coolant & air",
-   "desc": "Auto Jet Air Blast Off (Optional).",
+   "desc": "Turns the auto jet air blast off.",
    "syn": "M13",
    "params": [],
    "src": "prose",
@@ -56012,7 +55996,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Chuck, tailstock & turret",
-   "desc": "Main Spindle Brake On (Optional C-Axis).",
+   "desc": "Applies the main spindle brake (optional C axis).",
    "syn": "M14",
    "params": [],
    "src": "prose",
@@ -56028,7 +56012,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Chuck, tailstock & turret",
-   "desc": "Main Spindle Brake Off (Optional C-Axis).",
+   "desc": "Releases the main spindle brake.",
    "syn": "M15",
    "params": [],
    "src": "prose",
@@ -56044,7 +56028,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Chuck, tailstock & turret",
-   "desc": "Turret Rotation Fwd.",
+   "desc": "Rotates the turret forward.",
    "syn": "M17",
    "params": [],
    "src": "prose",
@@ -56060,7 +56044,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Chuck, tailstock & turret",
-   "desc": "Turret Rotation Rev.",
+   "desc": "Rotates the turret in reverse.",
    "syn": "M18",
    "params": [],
    "src": "prose",
@@ -56076,7 +56060,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Spindle",
-   "desc": "Orient Spindle (Optional).",
+   "desc": "Orients the spindle to a fixed angle (optional).",
    "syn": "M19",
    "params": [
     {
@@ -56105,7 +56089,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Chuck, tailstock & turret",
-   "desc": "Tailstock Advance (Optional).",
+   "desc": "Advances the tailstock (optional).",
    "syn": "M21",
    "params": [],
    "src": "prose",
@@ -56121,7 +56105,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Chuck, tailstock & turret",
-   "desc": "Tailstock Retract (Optional).",
+   "desc": "Retracts the tailstock.",
    "syn": "M22",
    "params": [],
    "src": "prose",
@@ -56137,7 +56121,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Turning & threading cycles",
-   "desc": "Chamfer Out of Thread On.",
+   "desc": "Chamfer out of thread on: G76, G92 finish with an angled exit (sizes in Settings 95 and 96).",
    "syn": "M23",
    "params": [],
    "src": "prose",
@@ -56153,7 +56137,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Turning & threading cycles",
-   "desc": "Chamfer Out of Thread Off.",
+   "desc": "Chamfer out of thread off.",
    "syn": "M24",
    "params": [],
    "src": "prose",
@@ -56169,7 +56153,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Program flow",
-   "desc": "End of Program and Reset.",
+   "desc": "Ends the program and rewinds to the start.",
    "syn": "M30",
    "params": [],
    "src": "prose",
@@ -56185,7 +56169,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Chip Auger Forward (Optional).",
+   "desc": "Runs the chip auger forward (optional).",
    "syn": "M31",
    "params": [],
    "src": "prose",
@@ -56201,7 +56185,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Chip Auger Stop (Optional).",
+   "desc": "Stops the chip auger.",
    "syn": "M33",
    "params": [],
    "src": "prose",
@@ -56217,7 +56201,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Chuck, tailstock & turret",
-   "desc": "Parts Catcher Part-Off Position.",
+   "desc": "Moves the parts catcher to the part-off position.",
    "syn": "M35",
    "params": [],
    "src": "prose",
@@ -56233,7 +56217,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Chuck, tailstock & turret",
-   "desc": "Parts Catcher On (Optional).",
+   "desc": "Parts catcher on (optional).",
    "syn": "M36",
    "params": [],
    "src": "prose",
@@ -56249,7 +56233,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Chuck, tailstock & turret",
-   "desc": "Parts Catcher Off (Optional).",
+   "desc": "Parts catcher off.",
    "syn": "M37",
    "params": [],
    "src": "prose",
@@ -56265,7 +56249,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Spindle",
-   "desc": "Spindle Speed Variation On.",
+   "desc": "Spindle speed variation on: varies the RPM to break up chatter. Independent of M03/M04.",
    "syn": "M38",
    "params": [
     {
@@ -56294,7 +56278,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Spindle",
-   "desc": "Spindle Speed Variation Off.",
+   "desc": "Spindle speed variation off. Also off at M30, Reset or Emergency Stop.",
    "syn": "M39",
    "params": [],
    "src": "prose",
@@ -56306,11 +56290,11 @@ window.HAAS_LATHE_CODES = {
   {
    "kind": "M",
    "code": "M41",
-   "name": "Low (Optional)",
+   "name": "Low Gear (Optional)",
    "group": "",
    "pageOnly": false,
    "cat": "Spindle",
-   "desc": "Low (Optional).",
+   "desc": "Forces low gear (optional).",
    "syn": "M41",
    "params": [],
    "src": "prose",
@@ -56326,7 +56310,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Spindle",
-   "desc": "High Gear (Optional).",
+   "desc": "Forces high gear (optional).",
    "syn": "M42",
    "params": [],
    "src": "prose",
@@ -56342,7 +56326,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Chuck, tailstock & turret",
-   "desc": "Turret Unlock (Service Use Only).",
+   "desc": "Unlocks the turret. Service use only.",
    "syn": "M43",
    "params": [],
    "src": "prose",
@@ -56358,7 +56342,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Chuck, tailstock & turret",
-   "desc": "Turret Lock (Service Use Only).",
+   "desc": "Locks the turret. Service use only.",
    "syn": "M44",
    "params": [],
    "src": "prose",
@@ -56374,7 +56358,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Turn On Built-In M-Code Relay.",
+   "desc": "Turns on a built-in M-code relay and leaves it on (one of M51 to M56). Reset turns them all off.",
    "syn": "M51",
    "params": [],
    "src": "prose",
@@ -56390,7 +56374,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Turn On Built-In M-Code Relay.",
+   "desc": "Turns on a built-in M-code relay and leaves it on (one of M51 to M56). Reset turns them all off.",
    "syn": "M52",
    "params": [],
    "src": "prose",
@@ -56406,7 +56390,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Turn On Built-In M-Code Relay.",
+   "desc": "Turns on a built-in M-code relay and leaves it on (one of M51 to M56). Reset turns them all off.",
    "syn": "M53",
    "params": [],
    "src": "prose",
@@ -56422,7 +56406,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Turn On Built-In M-Code Relay.",
+   "desc": "Turns on a built-in M-code relay and leaves it on (one of M51 to M56). Reset turns them all off.",
    "syn": "M54",
    "params": [],
    "src": "prose",
@@ -56438,7 +56422,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Turn On Built-In M-Code Relay.",
+   "desc": "Turns on a built-in M-code relay and leaves it on (one of M51 to M56). Reset turns them all off.",
    "syn": "M55",
    "params": [],
    "src": "prose",
@@ -56454,7 +56438,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Turn On Built-In M-Code Relay.",
+   "desc": "Turns on a built-in M-code relay and leaves it on (one of M51 to M56). Reset turns them all off.",
    "syn": "M56",
    "params": [],
    "src": "prose",
@@ -56470,7 +56454,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Turn On Output Relay.",
+   "desc": "Turns on output relay P.",
    "syn": "M59 P_",
    "params": [
     {
@@ -56493,7 +56477,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Turn Off Built-In M-Code Relay.",
+   "desc": "Turns off a built-in M-code relay (one of M61 to M66).",
    "syn": "M61",
    "params": [],
    "src": "prose",
@@ -56509,7 +56493,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Turn Off Built-In M-Code Relay.",
+   "desc": "Turns off a built-in M-code relay (one of M61 to M66).",
    "syn": "M62",
    "params": [],
    "src": "prose",
@@ -56525,7 +56509,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Turn Off Built-In M-Code Relay.",
+   "desc": "Turns off a built-in M-code relay (one of M61 to M66).",
    "syn": "M63",
    "params": [],
    "src": "prose",
@@ -56541,7 +56525,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Turn Off Built-In M-Code Relay.",
+   "desc": "Turns off a built-in M-code relay (one of M61 to M66).",
    "syn": "M64",
    "params": [],
    "src": "prose",
@@ -56557,7 +56541,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Turn Off Built-In M-Code Relay.",
+   "desc": "Turns off a built-in M-code relay (one of M61 to M66).",
    "syn": "M65",
    "params": [],
    "src": "prose",
@@ -56573,7 +56557,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Turn Off Built-In M-Code Relay.",
+   "desc": "Turns off a built-in M-code relay. Named in the Haas page text (M61 to M66) but only M61 to M65 are in its heading.",
    "syn": "M66",
    "params": [],
    "src": "prose",
@@ -56589,7 +56573,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Turn Off Output Relay.",
+   "desc": "Turns off output relay P.",
    "syn": "M69 P_",
    "params": [
     {
@@ -56612,7 +56596,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Alarm if Skip Signal Found.",
+   "desc": "Alarms if a G31 skip signal was found.",
    "syn": "M78",
    "params": [],
    "src": "prose",
@@ -56628,7 +56612,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Alarm if Skip Signal Not Found.",
+   "desc": "Alarms if no skip signal was found.",
    "syn": "M79",
    "params": [],
    "src": "prose",
@@ -56644,7 +56628,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Automatic Door Open (Optional).",
+   "desc": "Opens the automatic door (optional).",
    "syn": "M85",
    "params": [],
    "src": "prose",
@@ -56660,7 +56644,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Automatic Door Close (Optional).",
+   "desc": "Closes the automatic door.",
    "syn": "M86",
    "params": [],
    "src": "prose",
@@ -56676,7 +56660,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Coolant & air",
-   "desc": "High Pressure Coolant On (Optional).",
+   "desc": "Turns on high pressure coolant (optional).",
    "syn": "M88",
    "params": [],
    "src": "prose",
@@ -56692,7 +56676,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Coolant & air",
-   "desc": "High Pressure Coolant Off (Optional).",
+   "desc": "Turns high pressure coolant off.",
    "syn": "M89",
    "params": [],
    "src": "prose",
@@ -56708,7 +56692,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Fixture Clamp Input On.",
+   "desc": "Fixture clamp input on.",
    "syn": "M90",
    "params": [],
    "src": "prose",
@@ -56724,7 +56708,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Fixture Clamp Input Off.",
+   "desc": "Fixture clamp input off.",
    "syn": "M91",
    "params": [],
    "src": "prose",
@@ -56740,7 +56724,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Sleep Mode.",
+   "desc": "Puts the machine to sleep until the given time (hh:mm).",
    "syn": "M95 (hh:mm)",
    "params": [
     {
@@ -56763,7 +56747,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Program flow",
-   "desc": "This code tests a discrete input for 0 (off) status. This is useful for checking the status of automatic work holding or other accessories that generate a signal for the control. The Q value must be in the range 0 to 63, which…",
+   "desc": "Jumps to block P if discrete input Q (0 to 63) is off. Used to check workholding or accessory signals.",
    "syn": "M96 P_ Q_",
    "params": [
     {
@@ -56792,7 +56776,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Program flow",
-   "desc": "Local Subprogram Call.",
+   "desc": "Jumps to an N line in the same program (local subprogram call). L repeats it.",
    "syn": "M97 P_",
    "params": [
     {
@@ -56821,7 +56805,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Program flow",
-   "desc": "M98 calls a subprogram in the format M98 Pnnnn, where Pnnnn is the number of the program to call, or M98 (<path>/Onnnnn), where <path> is the device path that leads to the subprogram.",
+   "desc": "Calls a subprogram: M98 Pnnnn, or M98 (path/Onnnnn). L repeats it.",
    "syn": "M98",
    "params": [
     {
@@ -56856,7 +56840,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Program flow",
-   "desc": "M99 With Macros - If the machine is equipped with the optional macros, you can use a global variable and specify a block to jump to by adding #nnnnn = dddd in the subprogram and then using M99 P#nnnnn after the subprogram call.",
+   "desc": "Returns from a subprogram. At the end of a main program it loops. With macros, M99 P#nnnn can jump to a block.",
    "syn": "M99",
    "params": [
     {
@@ -56879,7 +56863,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Probe Arm Extend (Optional).",
+   "desc": "Extends the probe arm (optional).",
    "syn": "M104",
    "params": [],
    "src": "prose",
@@ -56895,7 +56879,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Probe Arm Retract (Optional).",
+   "desc": "Retracts the probe arm.",
    "syn": "M105",
    "params": [],
    "src": "prose",
@@ -56911,7 +56895,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Program flow",
-   "desc": "Interactive User Input.",
+   "desc": "Pauses and asks the operator for a value, stored in a macro variable.",
    "syn": "M109 P_",
    "params": [
     {
@@ -56934,7 +56918,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Sub-spindle & bar feeder",
-   "desc": "Secondary Spindle Chuck Clamp (Optional).",
+   "desc": "Clamps the secondary spindle chuck (optional).",
    "syn": "M110",
    "params": [],
    "src": "prose",
@@ -56950,7 +56934,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Sub-spindle & bar feeder",
-   "desc": "Secondary Spindle Chuck Unclamp (Optional).",
+   "desc": "Unclamps the secondary spindle chuck.",
    "syn": "M111",
    "params": [],
    "src": "prose",
@@ -56966,7 +56950,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Sub-spindle & bar feeder",
-   "desc": "Secondary Spindle Air Blast On (Optional).",
+   "desc": "Turns the secondary spindle air blast on (optional).",
    "syn": "M112",
    "params": [
     {
@@ -56995,7 +56979,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Sub-spindle & bar feeder",
-   "desc": "Secondary Spindle Air Blast Off (Optional).",
+   "desc": "Turns the secondary spindle air blast off.",
    "syn": "M113",
    "params": [],
    "src": "prose",
@@ -57011,7 +56995,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Sub-spindle & bar feeder",
-   "desc": "Secondary Spindle Brake On (Optional).",
+   "desc": "Applies the secondary spindle brake (optional).",
    "syn": "M114",
    "params": [],
    "src": "prose",
@@ -57027,7 +57011,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Sub-spindle & bar feeder",
-   "desc": "Secondary Spindle Brake Off (Optional).",
+   "desc": "Releases the secondary spindle brake.",
    "syn": "M115",
    "params": [],
    "src": "prose",
@@ -57043,7 +57027,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Sub-spindle & bar feeder",
-   "desc": "Secondary Spindle Orient (Optional).",
+   "desc": "Orients the secondary spindle (optional).",
    "syn": "M119",
    "params": [
     {
@@ -57072,7 +57056,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Built-In M-Codes Relays with M-Fin.",
+   "desc": "Turns on a built-in relay, pauses and waits for the M-Fin signal (one of M121 to M126).",
    "syn": "M121",
    "params": [],
    "src": "prose",
@@ -57088,7 +57072,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Built-In M-Codes Relays with M-Fin.",
+   "desc": "Turns on a built-in relay, pauses and waits for the M-Fin signal (one of M121 to M126).",
    "syn": "M122",
    "params": [],
    "src": "prose",
@@ -57104,7 +57088,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Built-In M-Codes Relays with M-Fin.",
+   "desc": "Turns on a built-in relay, pauses and waits for the M-Fin signal (one of M121 to M126).",
    "syn": "M123",
    "params": [],
    "src": "prose",
@@ -57120,7 +57104,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Built-In M-Codes Relays with M-Fin.",
+   "desc": "Turns on a built-in relay, pauses and waits for the M-Fin signal (one of M121 to M126).",
    "syn": "M124",
    "params": [],
    "src": "prose",
@@ -57136,7 +57120,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Built-In M-Codes Relays with M-Fin.",
+   "desc": "Turns on a built-in relay, pauses and waits for the M-Fin signal (one of M121 to M126).",
    "syn": "M125",
    "params": [],
    "src": "prose",
@@ -57152,7 +57136,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "Built-In M-Codes Relays with M-Fin.",
+   "desc": "Turns on a built-in relay, pauses and waits for the M-Fin signal (one of M121 to M126).",
    "syn": "M126",
    "params": [],
    "src": "prose",
@@ -57168,7 +57152,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "M129 turns on a relay, pauses the program, and waits for an external M-Fin signal. An example of its usage is M129 Pnnn, where nnn is the relay number being turned on.",
+   "desc": "Turns on relay P, pauses the program and waits for an external M-Fin signal.",
    "syn": "M129 P_",
    "params": [
     {
@@ -57236,7 +57220,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Live tool & C-axis",
-   "desc": "Live Tool Fwd (Optional).",
+   "desc": "Starts the live tool spindle forward (optional). P sets RPM.",
    "syn": "M133",
    "params": [
     {
@@ -57259,7 +57243,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Live tool & C-axis",
-   "desc": "Live Tool Rev (Optional).",
+   "desc": "Starts the live tool spindle in reverse.",
    "syn": "M134",
    "params": [
     {
@@ -57282,7 +57266,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Live tool & C-axis",
-   "desc": "Live Tool Stop (Optional).",
+   "desc": "Stops the live tool spindle.",
    "syn": "M135",
    "params": [],
    "src": "prose",
@@ -57298,7 +57282,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Spindle",
-   "desc": "M138 is independent of spindle commands; once commanded, it is active even when the spindle is not turning. Also, M138 remains active until canceled with M139, or at M30, Reset, or Emergency Stop.",
+   "desc": "Spindle speed variation on: varies the RPM to break up chatter. Stays on until M139, M30, Reset or Emergency Stop.",
    "syn": "M138",
    "params": [
     {
@@ -57327,7 +57311,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Spindle",
-   "desc": "M138 is independent of spindle commands; once commanded, it is active even when the spindle is not turning. Also, M138 remains active until canceled with M139, or at M30, Reset, or Emergency Stop.",
+   "desc": "Turns M138 off.",
    "syn": "M139",
    "params": [],
    "src": "prose",
@@ -57343,7 +57327,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Sub-spindle & bar feeder",
-   "desc": "Secondary Spindle Forward (Optional).",
+   "desc": "Starts the secondary spindle forward (optional).",
    "syn": "M143",
    "params": [
     {
@@ -57366,7 +57350,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Sub-spindle & bar feeder",
-   "desc": "Secondary Spindle Reverse (Optional).",
+   "desc": "Starts the secondary spindle in reverse.",
    "syn": "M144",
    "params": [
     {
@@ -57389,7 +57373,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Sub-spindle & bar feeder",
-   "desc": "Secondary Spindle Stop (Optional).",
+   "desc": "Stops the secondary spindle.",
    "syn": "M145",
    "params": [],
    "src": "prose",
@@ -57405,7 +57389,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Chuck, tailstock & turret",
-   "desc": "Steady Rest Clamp (Optional).",
+   "desc": "Clamps the steady rest (optional).",
    "syn": "M146",
    "params": [
     {
@@ -57428,7 +57412,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Chuck, tailstock & turret",
-   "desc": "Steady Rest Unclamp (Optional).",
+   "desc": "Unclamps the steady rest.",
    "syn": "M147",
    "params": [
     {
@@ -57451,7 +57435,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Coolant & air",
-   "desc": "Mist Condenser On.",
+   "desc": "Mist condenser on.",
    "syn": "M158",
    "params": [],
    "src": "prose",
@@ -57467,7 +57451,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Coolant & air",
-   "desc": "Mist Condenser Off.",
+   "desc": "Mist condenser off.",
    "syn": "M159",
    "params": [],
    "src": "prose",
@@ -57483,7 +57467,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Live tool & C-axis",
-   "desc": "Engage 4th Axis Brake.",
+   "desc": "Engages the 4th-axis brake.",
    "syn": "M170",
    "params": [],
    "src": "prose",
@@ -57499,7 +57483,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Live tool & C-axis",
-   "desc": "Release 4th Axis Brake.",
+   "desc": "Releases the 4th-axis brake.",
    "syn": "M171",
    "params": [],
    "src": "prose",
@@ -57515,7 +57499,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Chuck, tailstock & turret",
-   "desc": "Programmable Main Chuck Pressure Adjustment.",
+   "desc": "Programmable main chuck pressure adjustment. P sets the pressure.",
    "syn": "M174 P_",
    "params": [
     {
@@ -57538,7 +57522,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Chuck, tailstock & turret",
-   "desc": "Programmable Sub-Spindle Chuck Pressure Adjustment.",
+   "desc": "Programmable sub-spindle chuck pressure adjustment. P sets the pressure.",
    "syn": "M175 P_",
    "params": [
     {
@@ -57561,7 +57545,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Live tool & C-axis",
-   "desc": "Live Tool Brake On.",
+   "desc": "Applies the live tool brake.",
    "syn": "M214",
    "params": [],
    "src": "prose",
@@ -57577,7 +57561,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Live tool & C-axis",
-   "desc": "Live Tool Brake Off.",
+   "desc": "Releases the live tool brake.",
    "syn": "M215",
    "params": [],
    "src": "prose",
@@ -57593,7 +57577,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Live tool & C-axis",
-   "desc": "Live Tool Orient (Optional).",
+   "desc": "Orients the live tool. P is the angle, R the decimal part.",
    "syn": "M219",
    "params": [
     {
@@ -57622,7 +57606,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Program flow",
-   "desc": "APL / Part Load / or Program End.",
+   "desc": "Part load or program end for an APL (automatic part loader).",
    "syn": "M299",
    "params": [],
    "src": "prose",
@@ -57634,11 +57618,11 @@ window.HAAS_LATHE_CODES = {
   {
    "kind": "M",
    "code": "M300",
-   "name": "M300 - APL/Robot Custom Sequence",
+   "name": "APL/Robot Custom Sequence",
    "group": "",
    "pageOnly": false,
    "cat": "Program flow",
-   "desc": "M300 - APL/Robot Custom Sequence.",
+   "desc": "Calls an APL or robot custom sequence. P is the alias code.",
    "syn": "M300 P_",
    "params": [
     {
@@ -57673,7 +57657,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "M334 moves the optional P-Cool spigot one position away from the current position (farther from home).M335 moves the coolant spigot one position towards the home position.",
+   "desc": "Moves the optional P-Cool spigot one position away from home.",
    "syn": "M334",
    "params": [
     {
@@ -57696,7 +57680,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Machine & aux",
-   "desc": "M334 moves the optional P-Cool spigot one position away from the current position (farther from home).M335 moves the coolant spigot one position towards the home position.",
+   "desc": "Moves the optional P-Cool spigot one position toward home.",
    "syn": "M335",
    "params": [
     {
@@ -57715,11 +57699,11 @@ window.HAAS_LATHE_CODES = {
   {
    "kind": "M",
    "code": "M373",
-   "name": "Tool Air Blash (TAB) On",
+   "name": "Tool Air Blast (TAB) On",
    "group": "",
    "pageOnly": false,
    "cat": "Coolant & air",
-   "desc": "Tool Air Blash (TAB) On.",
+   "desc": "Tool air blast (TAB) on.",
    "syn": "M373",
    "params": [],
    "src": "prose",
@@ -57731,11 +57715,11 @@ window.HAAS_LATHE_CODES = {
   {
    "kind": "M",
    "code": "M374",
-   "name": "Tool Air Blash (TAB) OFF",
+   "name": "Tool Air Blast (TAB) Off",
    "group": "",
    "pageOnly": false,
    "cat": "Coolant & air",
-   "desc": "Tool Air Blash (TAB) OFF.",
+   "desc": "Tool air blast (TAB) off.",
    "syn": "M374",
    "params": [],
    "src": "prose",
@@ -57751,7 +57735,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Coolant & air",
-   "desc": "Through-Spindle Coolant On.",
+   "desc": "Turns through-spindle coolant on.",
    "syn": "M388",
    "params": [],
    "src": "prose",
@@ -57767,7 +57751,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": false,
    "cat": "Coolant & air",
-   "desc": "Through-Spindle Coolant Off.",
+   "desc": "Turns through-spindle coolant off.",
    "syn": "M389",
    "params": [],
    "src": "prose",
@@ -57783,7 +57767,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": true,
    "cat": "Coolant & air",
-   "desc": "Auto Air Hole Blast On.",
+   "desc": "Turns the auto air hole blast on. With a P time (seconds) it runs that long, then off.",
    "syn": "M183",
    "params": [
     {
@@ -57806,7 +57790,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": true,
    "cat": "Coolant & air",
-   "desc": "Auto Air Hole Blast Off.",
+   "desc": "Turns the auto air hole blast off.",
    "syn": "M184",
    "params": [],
    "src": "prose",
@@ -57822,7 +57806,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": true,
    "cat": "Chuck, tailstock & turret",
-   "desc": "Engage Tow Along Tailstock.",
+   "desc": "Engages the tow-along tailstock.",
    "syn": "M321",
    "params": [
     {
@@ -57845,7 +57829,7 @@ window.HAAS_LATHE_CODES = {
    "group": "",
    "pageOnly": true,
    "cat": "Chuck, tailstock & turret",
-   "desc": "Disengage Tow Along Tailstock.",
+   "desc": "Disengages the tow-along tailstock.",
    "syn": "M322",
    "params": [
     {
@@ -59293,7 +59277,7 @@ html body #sidebar#sidebar #og-group .og-pt:focus-visible { outline: 2px solid #
   }
 
   /* ------------------------------------------------------------ test data */
-  const MILL_N = 206, LATHE_N = 234;        /* codes Haas lists (see tools/verify-codes.js) */
+  const MILL_N = 206, LATHE_N = 233;        /* codes Haas lists (see tools/verify-codes.js) */
   const KINDS = { req: 1, opt: 1, alt: 1 };
 
   function checkLibrary(machine, minCount) {
