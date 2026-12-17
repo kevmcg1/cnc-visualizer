@@ -70587,6 +70587,19 @@ html body #site-header #gs-clear, html body #site-header #gs-close { margin: 0; 
   #gs-field, #gs-panel, #gs-note, .gs-row, #gs-ring { transition-duration: .01s !important; }
   #gs-ring i { animation: none; }
 }
+
+/* easy-use pass: big touch targets, smooth eased controls, visible focus */
+button,select,input,label,a,summary,[role=button],[role=tab]{transition-property:border-color,color,background-color,opacity,transform,box-shadow;transition-duration:.22s;transition-timing-function:cubic-bezier(.2,.7,.3,1)}
+button:active:not(:disabled){transform:scale(.97)}
+button,input,select,summary,[role=button]{touch-action:manipulation}
+:focus-visible{outline:2px solid #6ea8ff;outline-offset:2px}
+@media (pointer:coarse),(max-width:700px){
+ button,select,[role=button],[role=tab],.sample-btn,.chip{min-height:44px}
+ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]){min-height:44px;font-size:16px}
+ .sample-btn{padding-left:10px;padding-right:10px;display:inline-flex;align-items:center}
+ #multiaxis-wrap{min-height:44px;display:flex;align-items:center}
+ #multiaxis-chk{width:22px;height:22px}
+}
 </style>
 <div id="gs" role="search" aria-label="Search the whole page">
   <button type="button" id="gs-open" aria-label="Search the whole page"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
